@@ -86,6 +86,10 @@ public class MainActivity extends AppCompatActivity {
         binding.findButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
+                if(user != null && user.isBanned()) {
+                    Toast.makeText(MainActivity.this, "Your account is blocked for breaking the rules.", Toast.LENGTH_LONG).show();
+                    return;
+                }
                 if(isPermissionsGranted()) {
                     if (coins > 5) {
                         coins = coins - 5;

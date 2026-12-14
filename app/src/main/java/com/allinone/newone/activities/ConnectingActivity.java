@@ -19,6 +19,8 @@ import com.google.firebase.database.ValueEventListener;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Set;
 
 public class ConnectingActivity extends AppCompatActivity {
     ActivityConnectingBinding binding;
@@ -42,16 +44,42 @@ public class ConnectingActivity extends AppCompatActivity {
 
         String username = auth.getUid();
 
-        database.getReference().child("users")
-                .orderByChild("status")
-                .equalTo(0).limitToFirst(1)
+        // Load who this user blocked (or was blocked by) so we never match them again.
+        database.getReference().child("blocks").child(username)
                 .addListenerForSingleValueEvent(new ValueEventListener() {
                     @Override
                     public void onDataChange(@NonNull @NotNull DataSnapshot snapshot) {
-                        if(snapshot.getChildrenCount() > 0) {
+                        Set<String> blocked = new HashSet<>();
+                        for (DataSnapshot c : snapshot.getChildren()) blocked.add(c.getKey());
+                        findMatch(username, blocked);
+                    }
+
+                    @Override
+                    public void onCancelled(@NonNull @NotNull DatabaseError error) {
+                        findMatch(username, new HashSet<>());
+                    }
+                });
+    }
+
+    void findMatch(String username, Set<String> blocked) {
+        // ponytail: scans the first 20 open rooms only; move matching server-side if the queue grows.
+        database.getReference().child("users")
+                .orderByChild("status")
+                .equalTo(0).limitToFirst(20)
+                .addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull @NotNull DataSnapshot snapshot) {
+                        DataSnapshot match = null;
+                        for (DataSnapshot c : snapshot.getChildren()) {
+                            if (!c.getKey().equals(username) && !blocked.contains(c.getKey())) {
+                                match = c;
+                                break;
+                            }
+                        }
+                        if(match != null) {
                             isOkay = true;
                             // Room Available
-                            for(DataSnapshot childSnap : snapshot.getChildren()) {
+                            { DataSnapshot childSnap = match;
                                 database.getReference()
                                         .child("users")
                                         .child(childSnap.getKey())
@@ -130,9 +158,5 @@ public class ConnectingActivity extends AppCompatActivity {
 
                     }
                 });
-
-
-
-
     }
 }

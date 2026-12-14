@@ -13,9 +13,12 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
+
 import com.allinone.newone.R;
 import com.allinone.newone.databinding.ActivityCallBinding;
 import com.allinone.newone.models.InterfaceJava;
+import com.allinone.newone.models.Safety;
 import com.allinone.newone.models.User;
 import com.bumptech.glide.Glide;
 import com.google.firebase.auth.FirebaseAuth;
@@ -101,6 +104,27 @@ public class CallActivity extends AppCompatActivity {
                 finish();
             }
         });
+
+        binding.reportBtn.setOnClickListener(v -> new AlertDialog.Builder(this)
+                .setTitle("Report this user")
+                .setItems(Safety.REPORT_REASONS, (d, which) -> {
+                    Safety.report(username, otherUid(), Safety.REPORT_REASONS[which]);
+                    Toast.makeText(this, "Thanks. We will review this report. You won't be matched with this user again.", Toast.LENGTH_LONG).show();
+                    finish();
+                })
+                .setNegativeButton("Cancel", null)
+                .show());
+
+        binding.blockBtn.setOnClickListener(v -> new AlertDialog.Builder(this)
+                .setTitle("Block this user?")
+                .setMessage("The call will end and you won't be matched with them again.")
+                .setPositiveButton("Block", (d, w) -> {
+                    Safety.block(username, otherUid());
+                    Toast.makeText(this, "User blocked", Toast.LENGTH_SHORT).show();
+                    finish();
+                })
+                .setNegativeButton("Cancel", null)
+                .show());
 
 
     }
@@ -217,6 +241,10 @@ public class CallActivity extends AppCompatActivity {
             }, 3000);
         }
 
+    }
+
+    String otherUid() {
+        return createdBy.equalsIgnoreCase(username) ? getIntent().getStringExtra("incoming") : createdBy;
     }
 
     public void onPeerConnected(){
