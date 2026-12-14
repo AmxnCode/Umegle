@@ -2,12 +2,18 @@ plugins {
     id 'com.android.application'
 }
 apply plugin: 'com.google.gms.google-services'
+
+// Upload key lives outside the repo.
+def keyProps = new Properties()
+def keyFile = new File(System.getProperty('user.home'), 'android-keystores/umegle/key.properties')
+if (keyFile.exists()) keyFile.withInputStream { keyProps.load(it) }
 android {
     namespace 'com.allinone.newone'
     compileSdk 36
 
     buildFeatures{
         viewBinding true
+        buildConfig true
     }
 
     defaultConfig {
@@ -20,8 +26,20 @@ android {
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        release {
+            if (keyFile.exists()) {
+                storeFile file(keyProps['storeFile'])
+                storePassword keyProps['storePassword']
+                keyAlias keyProps['keyAlias']
+                keyPassword keyProps['keyPassword']
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

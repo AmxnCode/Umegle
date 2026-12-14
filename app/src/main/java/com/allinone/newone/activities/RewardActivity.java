@@ -8,6 +8,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.Toast;
 
+import com.allinone.newone.BuildConfig;
 import com.allinone.newone.R;
 import com.allinone.newone.databinding.ActivityRewardBinding;
 import com.google.android.gms.ads.AdRequest;
@@ -88,7 +89,9 @@ public class RewardActivity extends AppCompatActivity {
     void loadAd() {
         AdRequest adRequest = new AdRequest.Builder().build();
 
-        RewardedAd.load(this, "ca-app-pub-3940256099942544/5224354917",
+        // Google's test unit in debug builds, real unit in release.
+        String unitId = BuildConfig.DEBUG ? "ca-app-pub-3940256099942544/5224354917" : "ca-app-pub-8481609816216389/9971155406";
+        RewardedAd.load(this, unitId,
                 adRequest, new RewardedAdLoadCallback() {
                     @Override
                     public void onAdFailedToLoad(@NonNull LoadAdError loadAdError) {
