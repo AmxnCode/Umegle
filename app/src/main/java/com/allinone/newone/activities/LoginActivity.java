@@ -70,9 +70,14 @@ public class LoginActivity extends AppCompatActivity {
         super.onActivityResult(requestCode, resultCode, data);
 
         if(requestCode == RC_SIGN_IN) {
-            Task<GoogleSignInAccount> task = GoogleSignIn.getSignedInAccountFromIntent(data);
-            GoogleSignInAccount account = task.getResult();
-            authWithGoogle(account.getIdToken());
+            try {
+                GoogleSignInAccount account = GoogleSignIn.getSignedInAccountFromIntent(data)
+                        .getResult(com.google.android.gms.common.api.ApiException.class);
+                authWithGoogle(account.getIdToken());
+            } catch (com.google.android.gms.common.api.ApiException e) {
+                Log.e("login", "Google sign-in failed: " + e.getStatusCode());
+                Toast.makeText(this, "Sign in failed (" + e.getStatusCode() + "). Please try again.", Toast.LENGTH_LONG).show();
+            }
         }
     }
 
@@ -84,7 +89,7 @@ public class LoginActivity extends AppCompatActivity {
                     public void onComplete(@NonNull @NotNull Task<AuthResult> task) {
                         if(task.isSuccessful()){
                             FirebaseUser user = mAuth.getCurrentUser();
-                            User firebaseUser = new User(user.getUid(), user.getDisplayName(), user.getPhotoUrl().toString(), "Unknown", 500);
+                            User firebaseUser = new User(user.getUid(), user.getDisplayName(), (user.getPhotoUrl() != null ? user.getPhotoUrl().toString() : ""), "Unknown", 500);
                             database.getReference()
                                     .child("profiles")
                                     .child(user.getUid())
@@ -99,7 +104,7 @@ public class LoginActivity extends AppCompatActivity {
                                             }
                                         }
                                     });
-//                            Log.e("profile", user.getPhotoUrl().toString());
+//                            Log.e("profile", (user.getPhotoUrl() != null ? user.getPhotoUrl().toString() : ""));
                         }else {
                             Log.e("err", task.getException().getLocalizedMessage());
                         }
