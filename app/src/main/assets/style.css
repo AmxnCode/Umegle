@@ -16,4 +16,6 @@ html, body {
     width: 30%;
     margin: 16px;
     border-radius: 16px;
+    right: 0;
+    bottom: 140px; /* above the call buttons, clear of Report/Block */
 }
