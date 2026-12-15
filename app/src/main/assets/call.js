@@ -1,3 +1,7 @@
+// navigator.getUserMedia is deprecated; route it through mediaDevices.
+navigator.getUserMedia = (constraints, ok, fail) =>
+    navigator.mediaDevices.getUserMedia(constraints).then(ok).catch(fail || ((e) => console.log(e)))
+
 let localVideo = document.getElementById("local-video")
 let remoteVideo = document.getElementById("remote-video")
 
