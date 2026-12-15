@@ -38,14 +38,12 @@ function listen() {
             localStream = stream
 
             call.answer(stream)
-            call.on('stream', (remoteStream) => {
-                remoteVideo.srcObject = remoteStream
-
-                remoteVideo.className = "primary-video"
-                localVideo.className = "secondary-video"
-
-            })
-
+            showRemote(call)
+        }, (err) => {
+            // No camera/mic: still answer so this user can see the other person.
+            console.log("getUserMedia failed: " + err)
+            call.answer()
+            showRemote(call)
         })
         
     })
@@ -71,7 +69,16 @@ function startCall(otherUserId) {
     })
 }
 
+function showRemote(call) {
+    call.on('stream', (remoteStream) => {
+        remoteVideo.srcObject = remoteStream
+        remoteVideo.className = "primary-video"
+        localVideo.className = "secondary-video"
+    })
+}
+
 function toggleVideo(b) {
+    if (!localStream) return
     if (b == "true") {
         localStream.getVideoTracks()[0].enabled = true
     } else {
@@ -80,6 +87,7 @@ function toggleVideo(b) {
 } 
 
 function toggleAudio(b) {
+    if (!localStream) return
     if (b == "true") {
         localStream.getAudioTracks()[0].enabled = true
     } else {
