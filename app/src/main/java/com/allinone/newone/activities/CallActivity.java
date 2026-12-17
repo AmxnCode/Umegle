@@ -77,11 +77,7 @@ public class CallActivity extends AppCompatActivity {
             public void onClick(View view) {
                 isAudio = !isAudio;
                 callJavaScriptFunction("javascript:toggleAudio(\""+isAudio+"\")");
-                if(isAudio){
-                    binding.micBtn.setImageResource(R.drawable.btn_unmute_normal);
-                } else {
-                    binding.micBtn.setImageResource(R.drawable.btn_mute_normal);
-                }
+                setOff(binding.micBtn, !isAudio, R.drawable.ic_mic, R.drawable.ic_mic_off);
             }
         });
 
@@ -90,11 +86,7 @@ public class CallActivity extends AppCompatActivity {
             public void onClick(View view) {
                 isVideo = !isVideo;
                 callJavaScriptFunction("javascript:toggleVideo(\""+isVideo+"\")");
-                if(isVideo){
-                    binding.videoBtn.setImageResource(R.drawable.btn_video_normal);
-                } else {
-                    binding.videoBtn.setImageResource(R.drawable.btn_video_muted);
-                }
+                setOff(binding.videoBtn, !isVideo, R.drawable.ic_videocam, R.drawable.ic_videocam_off);
             }
         });
 
@@ -276,6 +268,13 @@ public class CallActivity extends AppCompatActivity {
 
     String getUniqueId(){
         return UUID.randomUUID().toString();
+    }
+
+    /** Off state looks like WhatsApp: white circle, dark icon. */
+    void setOff(android.widget.ImageView b, boolean off, int onIcon, int offIcon) {
+        b.setImageResource(off ? offIcon : onIcon);
+        b.setBackgroundResource(off ? R.drawable.circle_white : R.drawable.circle_glass);
+        b.setImageTintList(android.content.res.ColorStateList.valueOf(off ? 0xFF0B0B12 : 0xFFFFFFFF));
     }
 
     void showReport() {

@@ -105,11 +105,11 @@
         android:layout_marginEnd="20dp"
         android:background="@drawable/pill_dark"
         android:contentDescription="Get coins"
-        android:padding="10dp"
+        android:padding="9dp"
         app:layout_constraintBottom_toBottomOf="@+id/brand"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="@+id/brand"
-        app:srcCompat="@drawable/ic_treasure" />
+        app:srcCompat="@drawable/ic_wallet" />
 
     <TextView
         android:id="@+id/title"
@@ -142,19 +142,13 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/findButton"
+        style="@style/UmegleButton"
         android:layout_width="0dp"
         android:layout_height="64dp"
         android:layout_marginStart="24dp"
         android:layout_marginEnd="24dp"
         android:layout_marginBottom="12dp"
-        android:fontFamily="@font/roboto_bold"
-        android:letterSpacing="0"
         android:text="Start video chat"
-        android:textAllCaps="false"
-        android:textColor="@color/black"
-        android:textSize="18sp"
-        app:backgroundTint="@color/accent"
-        app:cornerRadius="32dp"
         app:layout_constraintBottom_toTopOf="@+id/costNote"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />

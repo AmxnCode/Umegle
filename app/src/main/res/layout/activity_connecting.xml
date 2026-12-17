@@ -73,19 +73,13 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/cancelBtn"
+        style="@style/UmegleButton.Glass"
         android:layout_width="wrap_content"
         android:layout_height="56dp"
         android:layout_marginBottom="40dp"
-        android:fontFamily="@font/roboto_bold"
-        android:letterSpacing="0"
         android:paddingStart="40dp"
         android:paddingEnd="40dp"
         android:text="Cancel"
-        android:textAllCaps="false"
-        android:textColor="@color/text"
-        android:textSize="16sp"
-        app:backgroundTint="#33FFFFFF"
-        app:cornerRadius="28dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />

@@ -59,6 +59,8 @@ public class RewardActivity extends AppCompatActivity {
                     }
                 });
 
+        binding.backBtn.setOnClickListener(v -> finish());
+
         binding.video1.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {

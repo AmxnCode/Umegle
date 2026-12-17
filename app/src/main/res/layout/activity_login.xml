@@ -5,22 +5,35 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/screen_bg"
-    android:fitsSystemWindows="true"
     tools:context=".activities.LoginActivity">
+
+    <ImageView
+        android:id="@+id/logoTile"
+        android:layout_width="96dp"
+        android:layout_height="96dp"
+        android:background="@drawable/icon_tile"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop"
+        app:layout_constraintBottom_toTopOf="@+id/brand"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_chainStyle="packed"
+        app:srcCompat="@drawable/ic_umegle_fg" />
 
     <TextView
         android:id="@+id/brand"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
         android:fontFamily="@font/roboto_bold"
-        android:text="@string/app_name"
+        android:text="Welcome to Umegle"
         android:textColor="@color/text"
-        android:textSize="44sp"
+        android:textSize="30sp"
         app:layout_constraintBottom_toTopOf="@+id/textView2"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_chainStyle="packed" />
+        app:layout_constraintTop_toBottomOf="@+id/logoTile" />
 
     <TextView
         android:id="@+id/textView2"
@@ -30,7 +43,7 @@
         android:fontFamily="@font/roboto"
         android:text="Sign in to start chatting"
         android:textColor="@color/muted"
-        android:textSize="16sp"
+        android:textSize="17sp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -43,10 +56,9 @@
         android:layout_marginStart="24dp"
         android:layout_marginEnd="24dp"
         android:layout_marginBottom="16dp"
-        android:background="@drawable/white_rounded_bg"
+        android:background="@drawable/btn_white"
         android:clickable="true"
         android:focusable="true"
-        android:foreground="?attr/selectableItemBackground"
         android:gravity="center"
         android:orientation="horizontal"
         app:layout_constraintBottom_toTopOf="@+id/textView6"
@@ -77,7 +89,7 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="40dp"
         android:layout_marginEnd="40dp"
-        android:layout_marginBottom="28dp"
+        android:layout_marginBottom="32dp"
         android:fontFamily="@font/roboto"
         android:gravity="center"
         android:text="By continuing, you agree to our Terms and Privacy Policy, and confirm you are 18 or older."
