@@ -68,6 +68,10 @@ dependencies {
     implementation 'com.google.android.libraries.identity.googleid:googleid:1.1.1'
 
     implementation 'com.airbnb.android:lottie:6.6.6'
+    def camerax = '1.4.2'
+    implementation "androidx.camera:camera-camera2:$camerax"
+    implementation "androidx.camera:camera-lifecycle:$camerax"
+    implementation "androidx.camera:camera-view:$camerax"
     implementation 'com.mikhaellopez:circularimageview:4.3.0'
     implementation 'com.squareup.picasso:picasso:2.8'
     implementation 'com.google.android.gms:play-services-ads:24.4.0'

@@ -14,6 +14,7 @@ import android.widget.Toast;
 import com.allinone.newone.R;
 import com.allinone.newone.databinding.ActivityMainBinding;
 import com.allinone.newone.models.User;
+import com.allinone.newone.utils.SelfPreview;
 
 import com.bumptech.glide.Glide;
 import com.google.android.gms.ads.MobileAds;
@@ -110,6 +111,8 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
+        if (!isPermissionsGranted()) askPermissions();
+
         binding.rewardBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -120,6 +123,33 @@ public class MainActivity extends AppCompatActivity {
 
 
 
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        refreshPreview();
+    }
+
+    void refreshPreview() {
+        boolean cam = SelfPreview.start(this, binding.selfPreview);
+        binding.selfPreview.setVisibility(cam ? View.VISIBLE : View.GONE);
+        binding.lottieAnimationView.setVisibility(cam ? View.GONE : View.VISIBLE);
+        binding.profilePicture.setVisibility(cam ? View.GONE : View.VISIBLE);
+        binding.subtitle.setText(cam ? "Looking good! Tap Start to video chat with someone new."
+                : "Tap Start to video chat with someone new.");
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        SelfPreview.stop(this);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, @NonNull String[] perms, @NonNull int[] results) {
+        super.onRequestPermissionsResult(code, perms, results);
+        refreshPreview();
     }
 
     void askPermissions(){

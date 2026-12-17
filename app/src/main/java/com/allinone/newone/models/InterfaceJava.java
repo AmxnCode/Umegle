@@ -15,4 +15,9 @@ public class InterfaceJava {
     public void onPeerConnected(){
         callActivity.onPeerConnected();
     }
+
+    @JavascriptInterface
+    public void onTap(){
+        callActivity.runOnUiThread(callActivity::toggleControls);
+    }
 }

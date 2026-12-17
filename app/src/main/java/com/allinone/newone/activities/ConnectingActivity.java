@@ -8,6 +8,8 @@ import android.os.Bundle;
 
 import com.allinone.newone.R;
 import com.allinone.newone.databinding.ActivityConnectingBinding;
+import com.allinone.newone.utils.SelfPreview;
+import com.google.firebase.database.ServerValue;
 import com.bumptech.glide.Glide;
 import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.firebase.auth.FirebaseAuth;
@@ -27,6 +29,7 @@ public class ConnectingActivity extends AppCompatActivity {
     FirebaseAuth auth;
     FirebaseDatabase database;
     boolean isOkay = false;
+    String myUid;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -43,6 +46,8 @@ public class ConnectingActivity extends AppCompatActivity {
                 .into(binding.profile);
 
         String username = auth.getUid();
+        myUid = username;
+        binding.cancelBtn.setOnClickListener(v -> finish());
 
         // Load who this user blocked (or was blocked by) so we never match them again.
         database.getReference().child("blocks").child(username)
@@ -158,5 +163,27 @@ public class ConnectingActivity extends AppCompatActivity {
 
                     }
                 });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        SelfPreview.start(this, binding.selfPreview);
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        SelfPreview.stop(this); // free the camera before the call opens it
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (!isOkay && myUid != null) {
+            // Left before a match: remove our waiting room and give the coins back.
+            database.getReference().child("users").child(myUid).removeValue();
+            database.getReference().child("profiles").child(myUid).child("coins").setValue(ServerValue.increment(5));
+        }
     }
 }

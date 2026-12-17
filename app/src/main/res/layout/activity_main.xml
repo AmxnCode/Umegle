@@ -5,15 +5,61 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/screen_bg"
-    android:fitsSystemWindows="true"
     tools:context=".activities.MainActivity">
+
+    <!-- Fallback when there is no camera permission yet -->
+    <com.airbnb.lottie.LottieAnimationView
+        android:id="@+id/lottieAnimationView"
+        android:layout_width="280dp"
+        android:layout_height="280dp"
+        android:alpha="0.35"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.35"
+        app:lottie_autoPlay="true"
+        app:lottie_colorFilter="@color/accent"
+        app:lottie_loop="true"
+        app:lottie_rawRes="@raw/radar" />
+
+    <com.mikhaellopez.circularimageview.CircularImageView
+        android:id="@+id/profilePicture"
+        android:layout_width="96dp"
+        android:layout_height="96dp"
+        android:src="@drawable/demo_user"
+        app:civ_border_color="@color/accent"
+        app:civ_border_width="3dp"
+        app:layout_constraintBottom_toBottomOf="@+id/lottieAnimationView"
+        app:layout_constraintEnd_toEndOf="@+id/lottieAnimationView"
+        app:layout_constraintStart_toStartOf="@+id/lottieAnimationView"
+        app:layout_constraintTop_toTopOf="@+id/lottieAnimationView" />
+
+    <androidx.camera.view.PreviewView
+        android:id="@+id/selfPreview"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone"
+        app:scaleType="fillCenter" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="160dp"
+        android:background="@drawable/scrim_top"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="340dp"
+        android:background="@drawable/scrim_bottom"
+        app:layout_constraintBottom_toBottomOf="parent" />
 
     <TextView
         android:id="@+id/brand"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="20dp"
-        android:layout_marginTop="20dp"
+        android:layout_marginTop="24dp"
         android:fontFamily="@font/roboto_bold"
         android:text="@string/app_name"
         android:textColor="@color/text"
@@ -26,7 +72,7 @@
         android:layout_width="wrap_content"
         android:layout_height="40dp"
         android:layout_marginEnd="8dp"
-        android:background="@drawable/chip_bg"
+        android:background="@drawable/pill_dark"
         android:gravity="center"
         android:orientation="horizontal"
         android:paddingStart="12dp"
@@ -57,7 +103,7 @@
         android:layout_width="40dp"
         android:layout_height="40dp"
         android:layout_marginEnd="20dp"
-        android:background="@drawable/chip_bg"
+        android:background="@drawable/pill_dark"
         android:contentDescription="Get coins"
         android:padding="10dp"
         app:layout_constraintBottom_toBottomOf="@+id/brand"
@@ -65,72 +111,42 @@
         app:layout_constraintTop_toTopOf="@+id/brand"
         app:srcCompat="@drawable/ic_treasure" />
 
-    <com.airbnb.lottie.LottieAnimationView
-        android:id="@+id/lottieAnimationView"
-        android:layout_width="280dp"
-        android:layout_height="280dp"
-        app:layout_constraintBottom_toTopOf="@+id/title"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/brand"
-        app:layout_constraintVertical_chainStyle="packed"
-        app:lottie_autoPlay="true"
-        app:lottie_loop="true"
-        app:lottie_colorFilter="@color/accent"
-        android:alpha="0.35"
-        app:lottie_rawRes="@raw/radar" />
-
-    <com.mikhaellopez.circularimageview.CircularImageView
-        android:id="@+id/profilePicture"
-        android:layout_width="96dp"
-        android:layout_height="96dp"
-        android:src="@drawable/demo_user"
-        app:civ_border_color="@color/accent"
-        app:civ_border_width="3dp"
-        app:layout_constraintBottom_toBottomOf="@+id/lottieAnimationView"
-        app:layout_constraintEnd_toEndOf="@+id/lottieAnimationView"
-        app:layout_constraintStart_toStartOf="@+id/lottieAnimationView"
-        app:layout_constraintTop_toTopOf="@+id/lottieAnimationView" />
-
     <TextView
         android:id="@+id/title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
         android:fontFamily="@font/roboto_bold"
         android:text="Meet someone new"
         android:textColor="@color/text"
-        android:textSize="28sp"
+        android:textSize="30sp"
         app:layout_constraintBottom_toTopOf="@+id/subtitle"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/lottieAnimationView" />
+        app:layout_constraintStart_toStartOf="parent" />
 
     <TextView
         android:id="@+id/subtitle"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="40dp"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="6dp"
         android:layout_marginEnd="40dp"
+        android:layout_marginBottom="24dp"
         android:fontFamily="@font/roboto"
         android:gravity="center"
-        android:lineSpacingExtra="4dp"
-        android:text="Tap Start to video chat with a random person. Be kind, and use Report if someone breaks the rules."
-        android:textColor="@color/muted"
+        android:text="Looking good! Tap Start to video chat with someone new."
+        android:textColor="#D9F4F5F7"
         android:textSize="15sp"
         app:layout_constraintBottom_toTopOf="@+id/findButton"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/title" />
+        app:layout_constraintStart_toStartOf="parent" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/findButton"
         android:layout_width="0dp"
-        android:layout_height="60dp"
+        android:layout_height="64dp"
         android:layout_marginStart="24dp"
-        android:layout_marginTop="32dp"
         android:layout_marginEnd="24dp"
+        android:layout_marginBottom="12dp"
         android:fontFamily="@font/roboto_bold"
         android:letterSpacing="0"
         android:text="Start video chat"
@@ -138,25 +154,22 @@
         android:textColor="@color/black"
         android:textSize="18sp"
         app:backgroundTint="@color/accent"
-        app:cornerRadius="30dp"
+        app:cornerRadius="32dp"
         app:layout_constraintBottom_toTopOf="@+id/costNote"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/subtitle" />
+        app:layout_constraintStart_toStartOf="parent" />
 
     <TextView
         android:id="@+id/costNote"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:layout_marginBottom="32dp"
+        android:layout_marginBottom="36dp"
         android:fontFamily="@font/roboto"
-        android:text="Each call uses 5 coins"
-        android:textColor="@color/muted"
-        android:textSize="13sp"
+        android:text="Each call uses 5 coins · Be kind, report anyone who breaks the rules"
+        android:textColor="#B3F4F5F7"
+        android:textSize="12sp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/findButton" />
+        app:layout_constraintStart_toStartOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

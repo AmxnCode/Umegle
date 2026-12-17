@@ -133,10 +133,9 @@ async function switchCamera() {
 
 // Tap the small video to swap it with the big one, like WhatsApp.
 function swapIfSmall(e) {
-    if (e.target.className !== "secondary-video") return
+    if (e.target.className !== "secondary-video") { Android.onTap(); return }
     const other = e.target === localVideo ? remoteVideo : localVideo
     other.className = "secondary-video"
     e.target.className = "primary-video"
 }
-localVideo.onclick = swapIfSmall
-remoteVideo.onclick = swapIfSmall
+document.addEventListener("click", swapIfSmall)

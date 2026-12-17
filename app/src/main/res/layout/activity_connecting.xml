@@ -5,22 +5,32 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/screen_bg"
-    android:fitsSystemWindows="true"
     tools:context=".activities.ConnectingActivity">
+
+    <androidx.camera.view.PreviewView
+        android:id="@+id/selfPreview"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:scaleType="fillCenter" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#8C0E1014" />
 
     <com.airbnb.lottie.LottieAnimationView
         android:id="@+id/radar"
         android:layout_width="320dp"
         android:layout_height="320dp"
+        android:alpha="0.5"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.4"
+        app:layout_constraintVertical_bias="0.38"
         app:lottie_autoPlay="true"
-        app:lottie_loop="true"
         app:lottie_colorFilter="@color/accent"
-        android:alpha="0.35"
+        app:lottie_loop="true"
         app:lottie_rawRes="@raw/radar" />
 
     <com.mikhaellopez.circularimageview.CircularImageView
@@ -39,7 +49,7 @@
         android:id="@+id/status"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="8dp"
         android:fontFamily="@font/roboto_bold"
         android:text="Finding someone for you…"
         android:textColor="@color/text"
@@ -49,15 +59,35 @@
         app:layout_constraintTop_toBottomOf="@+id/radar" />
 
     <TextView
+        android:id="@+id/hint"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:fontFamily="@font/roboto"
-        android:text="This can take a moment"
-        android:textColor="@color/muted"
+        android:text="Smile, you're on camera"
+        android:textColor="#D9F4F5F7"
         android:textSize="15sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/status" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/cancelBtn"
+        android:layout_width="wrap_content"
+        android:layout_height="56dp"
+        android:layout_marginBottom="40dp"
+        android:fontFamily="@font/roboto_bold"
+        android:letterSpacing="0"
+        android:paddingStart="40dp"
+        android:paddingEnd="40dp"
+        android:text="Cancel"
+        android:textAllCaps="false"
+        android:textColor="@color/text"
+        android:textSize="16sp"
+        app:backgroundTint="#33FFFFFF"
+        app:cornerRadius="28dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
