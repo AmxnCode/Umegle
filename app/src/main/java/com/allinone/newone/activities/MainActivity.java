@@ -70,7 +70,7 @@ public class MainActivity extends AppCompatActivity {
                         user = snapshot.getValue(User.class);
                         coins = user.getCoins();
 
-                        binding.coins.setText("You have: " + coins);
+                        binding.coins.setText(String.valueOf(coins));
 
                         Glide.with(MainActivity.this)
                                 .load(user.getProfile())
@@ -91,7 +91,7 @@ public class MainActivity extends AppCompatActivity {
                     return;
                 }
                 if(isPermissionsGranted()) {
-                    if (coins > 5) {
+                    if (coins >= 5) {
                         coins = coins - 5;
                         database.getReference().child("profiles")
                                 .child(currentUser.getUid())

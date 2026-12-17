@@ -1,32 +1,63 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout android:fitsSystemWindows="true"
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@drawable/screen_bg"
+    android:fitsSystemWindows="true"
     tools:context=".activities.ConnectingActivity">
 
     <com.airbnb.lottie.LottieAnimationView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:id="@+id/radar"
+        android:layout_width="320dp"
+        android:layout_height="320dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.4"
         app:lottie_autoPlay="true"
         app:lottie_loop="true"
-        app:lottie_rawRes="@raw/matching_animation"></com.airbnb.lottie.LottieAnimationView>
+        app:lottie_colorFilter="@color/accent"
+        android:alpha="0.35"
+        app:lottie_rawRes="@raw/radar" />
 
     <com.mikhaellopez.circularimageview.CircularImageView
         android:id="@+id/profile"
-        android:layout_width="115dp"
-        android:layout_height="115dp"
+        android:layout_width="110dp"
+        android:layout_height="110dp"
         android:src="@drawable/demo_user"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:civ_border_color="@color/accent"
+        app:civ_border_width="3dp"
+        app:layout_constraintBottom_toBottomOf="@+id/radar"
+        app:layout_constraintEnd_toEndOf="@+id/radar"
+        app:layout_constraintStart_toStartOf="@+id/radar"
+        app:layout_constraintTop_toTopOf="@+id/radar" />
+
+    <TextView
+        android:id="@+id/status"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:fontFamily="@font/roboto_bold"
+        android:text="Finding someone for you…"
+        android:textColor="@color/text"
+        android:textSize="22sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.52" />
+        app:layout_constraintTop_toBottomOf="@+id/radar" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:fontFamily="@font/roboto"
+        android:text="This can take a moment"
+        android:textColor="@color/muted"
+        android:textSize="15sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/status" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

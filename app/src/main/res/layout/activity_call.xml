@@ -12,34 +12,55 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-    <ImageView
-        android:id="@+id/endCall"
-        android:layout_width="42dp"
-        android:layout_height="42dp"
-        android:layout_marginBottom="42dp"
+    <LinearLayout
+        android:id="@+id/controlsBar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="28dp"
+        android:background="@drawable/call_bar_bg"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:paddingStart="8dp"
+        android:paddingTop="10dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="10dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:srcCompat="@drawable/btn_endcall_normal" />
+        app:layout_constraintStart_toStartOf="parent">
 
-    <ImageView
-        android:id="@+id/micBtn"
-        android:layout_width="42dp"
-        android:layout_height="42dp"
-        android:layout_marginEnd="16dp"
-        app:layout_constraintBottom_toBottomOf="@+id/endCall"
-        app:layout_constraintEnd_toStartOf="@+id/endCall"
-        app:srcCompat="@drawable/btn_unmute_normal" />
-
-    <ImageView
-        android:id="@+id/videoBtn"
-        android:layout_width="42dp"
-        android:layout_height="42dp"
-        android:layout_marginStart="16dp"
-        app:layout_constraintBottom_toBottomOf="@+id/endCall"
-        app:layout_constraintStart_toEndOf="@+id/endCall"
-        app:layout_constraintTop_toTopOf="@+id/endCall"
-        app:srcCompat="@drawable/btn_video_normal" />
+        <ImageView
+            android:id="@+id/switchCamBtn"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:layout_marginStart="10dp"
+            android:layout_marginEnd="10dp"
+            android:contentDescription="Switch camera"
+            app:srcCompat="@drawable/btn_switch_camera_normal" />
+        <ImageView
+            android:id="@+id/videoBtn"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:layout_marginStart="10dp"
+            android:layout_marginEnd="10dp"
+            android:contentDescription="Camera on or off"
+            app:srcCompat="@drawable/btn_video_normal" />
+        <ImageView
+            android:id="@+id/micBtn"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:layout_marginStart="10dp"
+            android:layout_marginEnd="10dp"
+            android:contentDescription="Mute or unmute"
+            app:srcCompat="@drawable/btn_unmute_normal" />
+        <ImageView
+            android:id="@+id/endCall"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:layout_marginStart="10dp"
+            android:layout_marginEnd="10dp"
+            android:contentDescription="End call"
+            app:srcCompat="@drawable/btn_endcall_normal" />
+    </LinearLayout>
 
     <LinearLayout
         android:layout_width="wrap_content"
@@ -93,10 +114,10 @@
     <TextView
         android:id="@+id/reportBtn"
         android:layout_width="wrap_content"
-        android:layout_height="48dp"
+        android:layout_height="40dp"
         android:layout_marginStart="16dp"
         android:layout_marginTop="16dp"
-        android:background="@drawable/user_bg"
+        android:background="@drawable/pill_dark"
         android:gravity="center"
         android:paddingStart="16dp"
         android:paddingEnd="16dp"
@@ -109,9 +130,9 @@
     <TextView
         android:id="@+id/blockBtn"
         android:layout_width="wrap_content"
-        android:layout_height="48dp"
+        android:layout_height="40dp"
         android:layout_marginStart="8dp"
-        android:background="@drawable/user_bg"
+        android:background="@drawable/pill_dark"
         android:gravity="center"
         android:paddingStart="16dp"
         android:paddingEnd="16dp"
@@ -125,17 +146,14 @@
         android:id="@+id/controls"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        app:constraint_referenced_ids="endCall,micBtn,videoBtn,reportBtn,blockBtn" />
+        app:constraint_referenced_ids="controlsBar,reportBtn,blockBtn" />
 
     <ImageView
         android:id="@+id/connectingImage"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:scaleType="centerCrop"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/bg_blur" />
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitXY"
+        app:srcCompat="@drawable/screen_bg" />
 
     <com.airbnb.lottie.LottieAnimationView
         android:id="@+id/loadingAnimation"

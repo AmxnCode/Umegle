@@ -98,6 +98,8 @@ public class CallActivity extends AppCompatActivity {
             }
         });
 
+        binding.switchCamBtn.setOnClickListener(v -> callJavaScriptFunction("javascript:switchCamera()"));
+
         binding.endCall.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {

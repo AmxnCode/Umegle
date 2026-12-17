@@ -73,11 +73,12 @@ public class RewardActivity extends AppCompatActivity {
                                     .child(currentUid)
                                     .child("coins")
                                     .setValue(coins);
-                            binding.video1Icon.setImageResource(R.drawable.check);
+                            binding.coins.setText(String.valueOf(coins));
+                            Toast.makeText(RewardActivity.this, "+200 coins added", Toast.LENGTH_SHORT).show();
                         }
                     });
                 } else {
-
+                    Toast.makeText(RewardActivity.this, "Video is loading. Try again in a moment.", Toast.LENGTH_SHORT).show();
                 }
             }
         });
@@ -96,7 +97,7 @@ public class RewardActivity extends AppCompatActivity {
                     @Override
                     public void onAdFailedToLoad(@NonNull LoadAdError loadAdError) {
                         // Handle the error.
-                        Toast.makeText(RewardActivity.this, "AD not available", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(RewardActivity.this, "No video right now. Try again later.", Toast.LENGTH_SHORT).show();
                         mRewardedAd = null;
                     }
 

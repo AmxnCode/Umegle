@@ -1,6 +1,7 @@
 html, body {
     padding: 0;
     margin: 0;
+    background: #0E1014;
 }
 
 .primary-video {
@@ -8,6 +9,7 @@ html, body {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    z-index: 1;
 }
 
 .secondary-video {
@@ -17,5 +19,6 @@ html, body {
     margin: 16px;
     border-radius: 16px;
     right: 0;
-    bottom: 140px; /* above the call buttons, clear of Report/Block */
+    bottom: 140px;
+    z-index: 2; /* above the call buttons, clear of Report/Block */
 }
