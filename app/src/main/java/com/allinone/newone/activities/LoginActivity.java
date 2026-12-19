@@ -6,16 +6,25 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.CancellationSignal;
+
+import androidx.core.content.ContextCompat;
+import androidx.credentials.Credential;
+import androidx.credentials.CredentialManager;
+import androidx.credentials.CredentialManagerCallback;
+import androidx.credentials.CustomCredential;
+import androidx.credentials.GetCredentialRequest;
+import androidx.credentials.GetCredentialResponse;
+import androidx.credentials.exceptions.GetCredentialException;
+
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 import android.util.Log;
 import android.view.View;
 import android.widget.Toast;
 
 import com.allinone.newone.R;
 import com.allinone.newone.models.User;
-import com.google.android.gms.auth.api.signin.GoogleSignIn;
-import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
-import com.google.android.gms.auth.api.signin.GoogleSignInClient;
-import com.google.android.gms.auth.api.signin.GoogleSignInOptions;
 import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.Task;
 import com.google.firebase.auth.AuthCredential;
@@ -28,8 +37,6 @@ import com.google.firebase.database.FirebaseDatabase;
 import org.jetbrains.annotations.NotNull;
 
 public class LoginActivity extends AppCompatActivity {
-    GoogleSignInClient mGoogleSignInClient;
-    int RC_SIGN_IN = 11;
     FirebaseAuth mAuth;
     FirebaseDatabase database;
 
@@ -44,36 +51,37 @@ public class LoginActivity extends AppCompatActivity {
             goToNextActivity();
         }
 
-        GoogleSignInOptions gso = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
-                .requestIdToken(getString(R.string.default_web_client_id))
-                .requestEmail()
-                .build();
-        mGoogleSignInClient = GoogleSignIn.getClient(this, gso);
-
-        //use for going mainActivity
-        findViewById(R.id.loginBtn).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                Intent intent = mGoogleSignInClient.getSignInIntent();
-                startActivityForResult(intent, RC_SIGN_IN);
-//                startActivity(new Intent(LoginActivity.this, MainActivity.class));
-            }
-        });
+        findViewById(R.id.loginBtn).setOnClickListener(view -> signIn());
     }
+
+    // Credential Manager replaces the deprecated GoogleSignIn API (which fails with 12502 on new Play services).
+    void signIn() {
+        GetSignInWithGoogleOption option = new GetSignInWithGoogleOption.Builder(getString(R.string.default_web_client_id)).build();
+        GetCredentialRequest request = new GetCredentialRequest.Builder().addCredentialOption(option).build();
+        CredentialManager.create(this).getCredentialAsync(this, request, new CancellationSignal(),
+                ContextCompat.getMainExecutor(this),
+                new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
+                    @Override
+                    public void onResult(GetCredentialResponse result) {
+                        Credential c = result.getCredential();
+                        if (c instanceof CustomCredential && GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(c.getType())) {
+                            authWithGoogle(GoogleIdTokenCredential.createFrom(((CustomCredential) c).getData()).getIdToken());
+                        } else {
+                            Toast.makeText(LoginActivity.this, "Sign in failed. Please try again.", Toast.LENGTH_LONG).show();
+                        }
+                    }
+
+                    @Override
+                    public void onError(GetCredentialException e) {
+                        Log.e("login", "Google sign-in failed: " + e.getType() + " " + e.getMessage());
+                        Toast.makeText(LoginActivity.this, "Sign in failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                    }
+                });
+    }
+
     void goToNextActivity() {
         startActivity(new Intent(LoginActivity.this, MainActivity.class));
         finish();
-    }
-
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, @Nullable @org.jetbrains.annotations.Nullable Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-
-        if(requestCode == RC_SIGN_IN) {
-            Task<GoogleSignInAccount> task = GoogleSignIn.getSignedInAccountFromIntent(data);
-            GoogleSignInAccount account = task.getResult();
-            authWithGoogle(account.getIdToken());
-        }
     }
 
     void authWithGoogle(String idToken) {
@@ -84,7 +92,7 @@ public class LoginActivity extends AppCompatActivity {
                     public void onComplete(@NonNull @NotNull Task<AuthResult> task) {
                         if(task.isSuccessful()){
                             FirebaseUser user = mAuth.getCurrentUser();
-                            User firebaseUser = new User(user.getUid(), user.getDisplayName(), user.getPhotoUrl().toString(), "Unknown", 500);
+                            User firebaseUser = new User(user.getUid(), user.getDisplayName(), (user.getPhotoUrl() != null ? user.getPhotoUrl().toString() : ""), "Unknown", 500);
                             database.getReference()
                                     .child("profiles")
                                     .child(user.getUid())
@@ -99,7 +107,7 @@ public class LoginActivity extends AppCompatActivity {
                                             }
                                         }
                                     });
-//                            Log.e("profile", user.getPhotoUrl().toString());
+//                            Log.e("profile", (user.getPhotoUrl() != null ? user.getPhotoUrl().toString() : ""));
                         }else {
                             Log.e("err", task.getException().getLocalizedMessage());
                         }

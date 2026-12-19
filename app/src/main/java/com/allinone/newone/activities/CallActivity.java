@@ -13,9 +13,12 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
+
 import com.allinone.newone.R;
 import com.allinone.newone.databinding.ActivityCallBinding;
 import com.allinone.newone.models.InterfaceJava;
+import com.allinone.newone.models.Safety;
 import com.allinone.newone.models.User;
 import com.bumptech.glide.Glide;
 import com.google.firebase.auth.FirebaseAuth;
@@ -74,11 +77,7 @@ public class CallActivity extends AppCompatActivity {
             public void onClick(View view) {
                 isAudio = !isAudio;
                 callJavaScriptFunction("javascript:toggleAudio(\""+isAudio+"\")");
-                if(isAudio){
-                    binding.micBtn.setImageResource(R.drawable.btn_unmute_normal);
-                } else {
-                    binding.micBtn.setImageResource(R.drawable.btn_mute_normal);
-                }
+                setOff(binding.micBtn, !isAudio, R.drawable.ic_mic, R.drawable.ic_mic_off);
             }
         });
 
@@ -87,13 +86,11 @@ public class CallActivity extends AppCompatActivity {
             public void onClick(View view) {
                 isVideo = !isVideo;
                 callJavaScriptFunction("javascript:toggleVideo(\""+isVideo+"\")");
-                if(isVideo){
-                    binding.videoBtn.setImageResource(R.drawable.btn_video_normal);
-                } else {
-                    binding.videoBtn.setImageResource(R.drawable.btn_video_muted);
-                }
+                setOff(binding.videoBtn, !isVideo, R.drawable.ic_videocam, R.drawable.ic_videocam_off);
             }
         });
+
+        binding.switchCamBtn.setOnClickListener(v -> callJavaScriptFunction("javascript:switchCamera()"));
 
         binding.endCall.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -101,6 +98,14 @@ public class CallActivity extends AppCompatActivity {
                 finish();
             }
         });
+
+        binding.safetyBtn.setOnClickListener(v -> new AlertDialog.Builder(this)
+                .setItems(new String[]{"Report this person", "Block this person"}, (d, which) -> {
+                    if (which == 0) showReport(); else showBlock();
+                })
+                .show());
+
+        binding.nextBtn.setOnClickListener(v -> goNext());
 
 
     }
@@ -147,8 +152,7 @@ public class CallActivity extends AppCompatActivity {
             firebaseRef.child(username).child("connId").setValue(uniqueId);
             firebaseRef.child(username).child("isAvailable").setValue(true);
 
-            binding.loadingGroup.setVisibility(View.GONE);
-            binding.controls.setVisibility(View.VISIBLE);
+            onConnected();
 
             FirebaseDatabase.getInstance().getReference()
                     .child("profiles")
@@ -156,12 +160,12 @@ public class CallActivity extends AppCompatActivity {
                     .addListenerForSingleValueEvent(new ValueEventListener() {
                         @Override
                         public void onDataChange(@NonNull @NotNull DataSnapshot snapshot) {
+                            if (isDestroyed()) return; // Glide crashes on a closed screen
                             User user = snapshot.getValue(User.class);
 
                             Glide.with(CallActivity.this).load(user.getProfile())
                                     .into(binding.profile);
                             binding.name.setText(user.getName());
-                            binding.city.setText(user.getCity());
 
                         }
 
@@ -182,13 +186,13 @@ public class CallActivity extends AppCompatActivity {
                             .addListenerForSingleValueEvent(new ValueEventListener() {
                                 @Override
                                 public void onDataChange(@NonNull @NotNull DataSnapshot snapshot) {
+                                    if (isDestroyed()) return; // Glide crashes on a closed screen
                                     User user = snapshot.getValue(User.class);
 
                                     Glide.with(CallActivity.this).load(user.getProfile())
                                             .into(binding.profile);
                                     binding.name.setText(user.getName());
-                                    binding.city.setText(user.getCity());
-
+        
                                 }
 
                                 @Override
@@ -219,6 +223,10 @@ public class CallActivity extends AppCompatActivity {
 
     }
 
+    String otherUid() {
+        return createdBy.equalsIgnoreCase(username) ? getIntent().getStringExtra("incoming") : createdBy;
+    }
+
     public void onPeerConnected(){
         isPeerConnected = true;
     }
@@ -239,8 +247,7 @@ public class CallActivity extends AppCompatActivity {
                 if(snapshot.getValue() == null)
                     return;
 
-                binding.loadingGroup.setVisibility(View.GONE);
-                binding.controls.setVisibility(View.VISIBLE);
+                onConnected();
                 String connId = snapshot.getValue(String.class);
                 callJavaScriptFunction("javascript:startCall(\""+connId+"\")");
             }
@@ -265,11 +272,123 @@ public class CallActivity extends AppCompatActivity {
         return UUID.randomUUID().toString();
     }
 
+    /** Off state looks like WhatsApp: white circle, dark icon. */
+    void setOff(android.widget.ImageView b, boolean off, int onIcon, int offIcon) {
+        b.setImageResource(off ? offIcon : onIcon);
+        b.setBackgroundResource(off ? R.drawable.circle_white : R.drawable.circle_glass);
+        b.setImageTintList(android.content.res.ColorStateList.valueOf(off ? 0xFF0B0B12 : 0xFFFFFFFF));
+    }
+
+    void showReport() {
+        new AlertDialog.Builder(this)
+                .setTitle("Report this person")
+                .setItems(Safety.REPORT_REASONS, (d, which) -> {
+                    Safety.report(username, otherUid(), Safety.REPORT_REASONS[which]);
+                    Toast.makeText(this, "Thanks. We will review this report. You won't be matched with this person again.", Toast.LENGTH_LONG).show();
+                    finish();
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    void showBlock() {
+        new AlertDialog.Builder(this)
+                .setTitle("Block this person?")
+                .setMessage("The call will end and you won't be matched with them again.")
+                .setPositiveButton("Block", (d, w) -> {
+                    Safety.block(username, otherUid());
+                    Toast.makeText(this, "Blocked", Toast.LENGTH_SHORT).show();
+                    finish();
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    boolean connected = false;
+    long startedAt;
+    final Handler timer = new Handler();
+    ValueEventListener roomListener;
+
+    void onConnected() {
+        if (connected) return;
+        connected = true;
+        binding.loadingGroup.setVisibility(View.GONE);
+        binding.controls.setVisibility(View.VISIBLE);
+        startedAt = System.currentTimeMillis();
+        timer.post(new Runnable() {
+            @Override
+            public void run() {
+                long s = (System.currentTimeMillis() - startedAt) / 1000;
+                binding.timer.setText(String.format(java.util.Locale.US, "%02d:%02d", s / 60, s % 60));
+                timer.postDelayed(this, 1000);
+            }
+        });
+        // The room is deleted when either person leaves: end the call here too.
+        roomListener = new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull @NotNull DataSnapshot snapshot) {
+                if (!snapshot.exists() && !pageExit) {
+                    Toast.makeText(CallActivity.this, "The other person left the chat", Toast.LENGTH_SHORT).show();
+                    finish();
+                }
+            }
+
+            @Override
+            public void onCancelled(@NonNull @NotNull DatabaseError error) {
+            }
+        };
+        firebaseRef.child(createdBy).addValueEventListener(roomListener);
+    }
+
+    /** Tap on the video shows or hides the buttons. */
+    public void toggleControls() {
+        if (!connected) return;
+        binding.controls.setVisibility(binding.controls.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE);
+    }
+
+    /** Skip to a new person: uses 5 coins, like starting from home. */
+    void goNext() {
+        DatabaseReference me = FirebaseDatabase.getInstance().getReference().child("profiles").child(username);
+        me.addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull @NotNull DataSnapshot snapshot) {
+                User u = snapshot.getValue(User.class);
+                if (u == null) return;
+                leaveRoom();
+                if (u.getCoins() >= 5) {
+                    me.child("coins").setValue(u.getCoins() - 5);
+                    android.content.Intent i = new android.content.Intent(CallActivity.this, ConnectingActivity.class);
+                    i.putExtra("profile", u.getProfile());
+                    startActivity(i);
+                } else {
+                    Toast.makeText(CallActivity.this, "Not enough coins. Watch a short video to get more.", Toast.LENGTH_LONG).show();
+                    startActivity(new android.content.Intent(CallActivity.this, RewardActivity.class));
+                }
+                finish();
+            }
+
+            @Override
+            public void onCancelled(@NonNull @NotNull DatabaseError error) {
+            }
+        });
+    }
+
+    boolean roomLeft = false;
+
+    void leaveRoom() {
+        if (roomLeft) return;
+        roomLeft = true;
+        pageExit = true;
+        if (roomListener != null) firebaseRef.child(createdBy).removeEventListener(roomListener);
+        // Done before a new search starts, so it can't delete the new room.
+        firebaseRef.child(createdBy).setValue(null);
+    }
+
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        pageExit = true;
-        firebaseRef.child(createdBy).setValue(null);
-        finish();
+        timer.removeCallbacksAndMessages(null);
+        leaveRoom();
+        binding.webView.destroy(); // stop camera and mic right away
     }
 }

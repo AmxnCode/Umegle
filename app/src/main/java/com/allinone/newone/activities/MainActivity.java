@@ -14,6 +14,7 @@ import android.widget.Toast;
 import com.allinone.newone.R;
 import com.allinone.newone.databinding.ActivityMainBinding;
 import com.allinone.newone.models.User;
+import com.allinone.newone.utils.SelfPreview;
 
 import com.bumptech.glide.Glide;
 import com.google.android.gms.ads.MobileAds;
@@ -66,11 +67,12 @@ public class MainActivity extends AppCompatActivity {
                 .addValueEventListener(new ValueEventListener() {
                     @Override
                     public void onDataChange(@NonNull @NotNull DataSnapshot snapshot) {
+                        if (isDestroyed()) return; // Glide crashes on a closed screen
 //                        progress.dismiss();
                         user = snapshot.getValue(User.class);
                         coins = user.getCoins();
 
-                        binding.coins.setText("You have: " + coins);
+                        binding.coins.setText(String.valueOf(coins));
 
                         Glide.with(MainActivity.this)
                                 .load(user.getProfile())
@@ -86,8 +88,12 @@ public class MainActivity extends AppCompatActivity {
         binding.findButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
+                if(user != null && user.isBanned()) {
+                    Toast.makeText(MainActivity.this, "Your account is blocked for breaking the rules.", Toast.LENGTH_LONG).show();
+                    return;
+                }
                 if(isPermissionsGranted()) {
-                    if (coins > 5) {
+                    if (coins >= 5) {
                         coins = coins - 5;
                         database.getReference().child("profiles")
                                 .child(currentUser.getUid())
@@ -106,6 +112,8 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
+        if (!isPermissionsGranted()) askPermissions();
+
         binding.rewardBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -116,6 +124,33 @@ public class MainActivity extends AppCompatActivity {
 
 
 
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        refreshPreview();
+    }
+
+    void refreshPreview() {
+        boolean cam = SelfPreview.start(this, binding.selfPreview);
+        binding.selfPreview.setVisibility(cam ? View.VISIBLE : View.GONE);
+        binding.lottieAnimationView.setVisibility(cam ? View.GONE : View.VISIBLE);
+        binding.profilePicture.setVisibility(cam ? View.GONE : View.VISIBLE);
+        binding.subtitle.setText(cam ? "Looking good! Tap Start to video chat with someone new."
+                : "Tap Start to video chat with someone new.");
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        SelfPreview.stop(this);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, @NonNull String[] perms, @NonNull int[] results) {
+        super.onRequestPermissionsResult(code, perms, results);
+        refreshPreview();
     }
 
     void askPermissions(){

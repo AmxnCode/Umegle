@@ -7,6 +7,16 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="green">#4CAF50</color>
+    <color name="green">#22C55E</color>
     <color name="brown">#9AF4D7CA</color>
+    <!-- Umegle UI -->
+    <color name="bg">#0B0B12</color>
+    <color name="surface">#16161F</color>
+    <color name="surface_alt">#232330</color>
+    <color name="accent">#FF4D6D</color>
+    <color name="accent2">#FF8A3D</color>
+    <color name="text">#F4F5F7</color>
+    <color name="muted">#A1A1B5</color>
+    <color name="danger">#EF4444</color>
+    <color name="scrim">#99000000</color>
 </resources>

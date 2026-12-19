@@ -3,6 +3,7 @@ package com.allinone.newone.models;
 public class User {
     private String uId, name, profile, city;
     private long coins;
+    private boolean banned;
 
     public User() {
 
@@ -54,5 +55,13 @@ public class User {
 
     public void setCoins(long coins) {
         this.coins = coins;
+    }
+
+    public boolean isBanned() {
+        return banned;
+    }
+
+    public void setBanned(boolean banned) {
+        this.banned = banned;
     }
 }

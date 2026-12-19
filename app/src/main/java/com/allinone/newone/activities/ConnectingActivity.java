@@ -8,6 +8,8 @@ import android.os.Bundle;
 
 import com.allinone.newone.R;
 import com.allinone.newone.databinding.ActivityConnectingBinding;
+import com.allinone.newone.utils.SelfPreview;
+import com.google.firebase.database.ServerValue;
 import com.bumptech.glide.Glide;
 import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.firebase.auth.FirebaseAuth;
@@ -19,12 +21,15 @@ import com.google.firebase.database.ValueEventListener;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Set;
 
 public class ConnectingActivity extends AppCompatActivity {
     ActivityConnectingBinding binding;
     FirebaseAuth auth;
     FirebaseDatabase database;
     boolean isOkay = false;
+    String myUid;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -41,17 +46,45 @@ public class ConnectingActivity extends AppCompatActivity {
                 .into(binding.profile);
 
         String username = auth.getUid();
+        myUid = username;
+        binding.cancelBtn.setOnClickListener(v -> finish());
 
-        database.getReference().child("users")
-                .orderByChild("status")
-                .equalTo(0).limitToFirst(1)
+        // Load who this user blocked (or was blocked by) so we never match them again.
+        database.getReference().child("blocks").child(username)
                 .addListenerForSingleValueEvent(new ValueEventListener() {
                     @Override
                     public void onDataChange(@NonNull @NotNull DataSnapshot snapshot) {
-                        if(snapshot.getChildrenCount() > 0) {
+                        Set<String> blocked = new HashSet<>();
+                        for (DataSnapshot c : snapshot.getChildren()) blocked.add(c.getKey());
+                        findMatch(username, blocked);
+                    }
+
+                    @Override
+                    public void onCancelled(@NonNull @NotNull DatabaseError error) {
+                        findMatch(username, new HashSet<>());
+                    }
+                });
+    }
+
+    void findMatch(String username, Set<String> blocked) {
+        // ponytail: scans the first 20 open rooms only; move matching server-side if the queue grows.
+        database.getReference().child("users")
+                .orderByChild("status")
+                .equalTo(0).limitToFirst(20)
+                .addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull @NotNull DataSnapshot snapshot) {
+                        DataSnapshot match = null;
+                        for (DataSnapshot c : snapshot.getChildren()) {
+                            if (!c.getKey().equals(username) && !blocked.contains(c.getKey())) {
+                                match = c;
+                                break;
+                            }
+                        }
+                        if(match != null) {
                             isOkay = true;
                             // Room Available
-                            for(DataSnapshot childSnap : snapshot.getChildren()) {
+                            { DataSnapshot childSnap = match;
                                 database.getReference()
                                         .child("users")
                                         .child(childSnap.getKey())
@@ -130,9 +163,27 @@ public class ConnectingActivity extends AppCompatActivity {
 
                     }
                 });
+    }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        SelfPreview.start(this, binding.selfPreview);
+    }
 
+    @Override
+    protected void onPause() {
+        super.onPause();
+        SelfPreview.stop(this); // free the camera before the call opens it
+    }
 
-
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (!isOkay && myUid != null) {
+            // Left before a match: remove our waiting room and give the coins back.
+            database.getReference().child("users").child(myUid).removeValue();
+            database.getReference().child("profiles").child(myUid).child("coins").setValue(ServerValue.increment(5));
+        }
     }
 }
