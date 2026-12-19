@@ -160,6 +160,7 @@ public class CallActivity extends AppCompatActivity {
                     .addListenerForSingleValueEvent(new ValueEventListener() {
                         @Override
                         public void onDataChange(@NonNull @NotNull DataSnapshot snapshot) {
+                            if (isDestroyed()) return; // Glide crashes on a closed screen
                             User user = snapshot.getValue(User.class);
 
                             Glide.with(CallActivity.this).load(user.getProfile())
@@ -185,6 +186,7 @@ public class CallActivity extends AppCompatActivity {
                             .addListenerForSingleValueEvent(new ValueEventListener() {
                                 @Override
                                 public void onDataChange(@NonNull @NotNull DataSnapshot snapshot) {
+                                    if (isDestroyed()) return; // Glide crashes on a closed screen
                                     User user = snapshot.getValue(User.class);
 
                                     Glide.with(CallActivity.this).load(user.getProfile())

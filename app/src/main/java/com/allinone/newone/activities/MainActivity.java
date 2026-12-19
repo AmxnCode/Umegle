@@ -67,6 +67,7 @@ public class MainActivity extends AppCompatActivity {
                 .addValueEventListener(new ValueEventListener() {
                     @Override
                     public void onDataChange(@NonNull @NotNull DataSnapshot snapshot) {
+                        if (isDestroyed()) return; // Glide crashes on a closed screen
 //                        progress.dismiss();
                         user = snapshot.getValue(User.class);
                         coins = user.getCoins();
